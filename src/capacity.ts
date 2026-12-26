@@ -1,10 +1,36 @@
-import type { BaseSize } from './types/Unit'
+import type { BaseSize, Unit } from './types/Unit'
+
+export const paper = { width: 210, height: 297, margin: 10 }
+const usableWidth = paper.width - 2 * paper.margin
+const usableHeight = paper.height - 2 * paper.margin
 
 export function sheetLayout([width, depth]: BaseSize) {
-  const pageWidth = 210
-  const pageHeight = 297
-  const margin = 10
-  const columns = Math.floor((pageWidth - 2 * margin) / width)
-  const rows = Math.floor((pageHeight - 2 * margin) / depth)
-  return { pageWidth, pageHeight, margin, columns, capacity: columns * rows }
+  return { capacity: Math.floor(usableWidth / width) * Math.floor(usableHeight / depth) }
+}
+
+export type Placement = { unit: Unit, x: number, y: number }
+
+export function projectPages(units: Unit[]) {
+  const pages: Placement[][] = [[]]
+  let x = 0
+  let y = 0
+  let rowDepth = 0
+  for (const unit of units) {
+    const [width, depth] = unit.baseSize
+    for (let i = 0; i < unit.quantity; i++) {
+      // Keep cut lines straight by sharing rows only between bases of equal depth.
+      if (depth !== rowDepth || x + width > usableWidth) {
+        y += rowDepth
+        rowDepth = depth
+        x = 0
+      }
+      if (y + depth > usableHeight) {
+        pages.push([])
+        y = 0
+      }
+      pages[pages.length - 1].push({unit, x: paper.margin + x, y: paper.margin + y})
+      x += width
+    }
+  }
+  return pages
 }

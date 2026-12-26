@@ -1,24 +1,30 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import type { Unit } from '../types/Unit'
 import PrintSheet from './PrintSheet'
-import { sheetLayout } from '../capacity'
+import { projectPages } from '../capacity'
 import Toolbar from './Toolbar'
 import StatusBar from './StatusBar'
 
-export default function Workspace({ unit }: { unit: Unit }) {
+export default function Workspace({ units, selected }: { units: Unit[], selected: number }) {
   const [zoom, setZoom] = useState(100)
-  const limit = sheetLayout(unit.baseSize).capacity
-  const pages = Math.max(1, Math.ceil(unit.quantity / limit))
+  const preview = useRef<HTMLDivElement>(null)
+  const pages = projectPages(units)
+  const firstPage = pages.findIndex(page => page.some(token => token.unit.id === selected))
+  useLayoutEffect(() => {
+    const panel = preview.current
+    const sheet = panel?.querySelectorAll('.print-sheet')[firstPage]
+    if (panel && sheet) {
+      panel.scrollTop += sheet.getBoundingClientRect().top - panel.getBoundingClientRect().top - 24
+    }
+  }, [selected, firstPage])
+
   return <main>
     <Toolbar zoom={zoom} change={setZoom}/>
-    <div className="workspace">
+    <div className="workspace" ref={preview}>
       <div className="pages" style={{width: 'calc(var(--fit) * ' + zoom / 100 + ')'}}>
-        {Array.from({length: pages}, (_, i) =>
-          <PrintSheet key={i} unit={{...unit, quantity: unit.quantity - i * limit}}/>
-        )}
+        {pages.map((tokens, i) => <PrintSheet key={i} tokens={tokens}/>)}
       </div>
     </div>
-    <StatusBar unit={unit} pages={pages}/>
+    <StatusBar units={units} pages={pages.length}/>
   </main>
 }
-

@@ -41,3 +41,12 @@ footer span{margin-right:auto;border-left:1px solid #494954;padding-left:14px;ma
  .print-sheet:last-child{break-after:auto}
 }
 
+header nav{display:flex;align-items:center;gap:6px;margin-left:auto}
+header nav button{margin:0;padding:0 12px;gap:7px}
+header nav button:not(:last-child){background:transparent;color:#ded9ee}
+header nav button:not(:last-child):hover{background:#ffffff10}
+@media(max-width:620px){
+ header nav button span{display:none}
+ header nav button{padding:0;width:34px}
+ header nav{gap:2px}
+}

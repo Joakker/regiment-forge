@@ -22,3 +22,8 @@ small{display:block;margin-top:4px;font-size:12px;color:var(--muted);font-weight
 .toggle input:checked{background:#9874ec}
 .toggle input:checked:before{transform:translateX(15px)}
 @media(max-height:780px),(max-width:720px){section{padding:16px 20px;gap:12px}}
+.roster{gap:12px;padding-block:14px}
+.roster h2 button{margin-left:auto;color:var(--accent);font-size:13px;width:auto;gap:4px;padding:0 6px}
+.unit-picker{display:grid;grid-template-columns:minmax(0,1fr) 32px 32px;align-items:center;gap:5px}
+.unit-picker select{border-color:#665787;text-overflow:ellipsis}
+.unit-picker button:last-child:enabled:hover{color:#ff9696}

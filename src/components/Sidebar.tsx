@@ -1,24 +1,20 @@
-import type { Dispatch, SetStateAction } from 'react'
+import { Copy, Trash2, Layers } from 'lucide-react'
 import { Flag, ImagePlus, SlidersHorizontal, Upload, X, Minus, Plus } from 'lucide-react'
 import type { Unit } from '../types/Unit'
 import './Sidebar.css'
 
 import { sheetLayout } from '../capacity'
 
-const baseGroups = {
-  Square: [[20,20], [25,25], [30,30], [40,40], [50,50]],
-  Cavalry: [[25,50], [30,60], [40,60]],
-  'Epic scale': [[20,40], [40,20]],
-} as const
-const presets = Object.values(baseGroups).flat()
+import { baseGroups, presets } from '../bases'
 
-export default function Sidebar({unit, setUnit}: {
+export default function Sidebar({unit, units, select, add, remove, update}: {
   unit: Unit
-  setUnit: Dispatch<SetStateAction<Unit>>
+  units: Unit[]
+  select: (id: number) => void
+  add: (copy: boolean) => void
+  remove: () => void
+  update: (values: Partial<Omit<Unit, 'id'>>) => void
 }) {
-  function update(values: Partial<Unit>) {
-    setUnit(previous => ({...previous, ...values}))
-  }
   function upload(file?: File) {
     if (!file) return
     const reader = new FileReader()
@@ -33,6 +29,21 @@ export default function Sidebar({unit, setUnit}: {
     </label>
   }
   return <aside>
+    <section className="roster">
+      <h2><Layers/>Project units <button onClick={() => add(false)}><Plus/>Add unit</button></h2>
+      <div className="unit-picker">
+        <select aria-label="Active unit" value={unit.id} onChange={e => select(Number(e.target.value))}>
+          {units.map((item, index) =>
+            <option key={item.id} value={item.id}>
+              {index + 1}. {item.name || 'Untitled unit'} ({item.quantity})
+            </option>
+          )}
+        </select>
+        <button aria-label="Duplicate unit" title="Duplicate unit" onClick={() => add(true)}><Copy/></button>
+        <button aria-label="Delete unit" title={units.length === 1 ? 'Keep at least one unit' : 'Delete unit'}
+          disabled={units.length === 1} onClick={remove}><Trash2/></button>
+      </div>
+    </section>
     <section>
       <h2><Flag/>Unit details</h2>
       <label>Unit name
@@ -64,7 +75,7 @@ export default function Sidebar({unit, setUnit}: {
           </div>
         </div>
       </div>
-      <small>Width × depth · {sheetLayout(unit.baseSize).capacity} tokens per A4 sheet</small>
+      <small>Width × depth · {sheetLayout(unit.baseSize).capacity} per A4 sheet if printed alone</small>
     </section>
     <section>
       <h2><ImagePlus/>Unit artwork</h2>
@@ -87,4 +98,6 @@ export default function Sidebar({unit, setUnit}: {
     </section>
   </aside>
 }
+
+
 
