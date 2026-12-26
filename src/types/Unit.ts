@@ -1,0 +1,16 @@
+export interface Unit {
+    name: string;
+    baseSize: number;
+    quantity: number;
+
+    soldierImage: string | null;
+    championImage: string | null;
+    musicianImage: string | null;
+    bannerImage: string | null;
+
+    showName: boolean;
+    showStats: boolean;
+    showCutLines: boolean;
+
+    stats: string;
+}

@@ -1,6 +1,32 @@
+import type React from "react";
+import type { Unit } from "../types/Unit";
 import "./Sidebar.css";
 
-export default function Sidebar() {
+export default function Sidebar({ unit, setUnit }: {
+    unit: Unit;
+    setUnit: React.Dispatch<React.SetStateAction<Unit>>;
+}) {
+    function handleImageUpload(event: React.ChangeEvent<HTMLInputElement>) {
+        const file = event.target.files?.[0];
+        if (!file)
+            return;
+        const reader = new FileReader();
+
+        reader.onload = () => {
+            const image = reader.result;
+
+            if (typeof image !== "string")
+                return;
+
+            setUnit((unit: Unit) => ({
+                ...unit,
+                soldierImage: image,
+            }))
+        }
+
+        reader.readAsDataURL(file);
+    }
+
     return (
         <aside className="sidebar">
             <form
@@ -20,6 +46,8 @@ export default function Sidebar() {
                             id="unitName"
                             name="unitName"
                             placeholder="Nombre de la unidad"
+                            value={unit.name}
+                            onChange={(e) => setUnit({ ...unit, name: e.target.value })}
                         />
                     </div>
 
@@ -32,7 +60,12 @@ export default function Sidebar() {
                             <select
                                 id="baseSize"
                                 name="baseSize"
-                                defaultValue="25"
+                                value={unit.baseSize}
+                                onChange={(e) =>
+                                    setUnit({
+                                        ...unit,
+                                        baseSize: Number(e.target.value)
+                                    })}
                             >
                                 <option value="20">20 × 20 mm</option>
                                 <option value="25">25 × 25 mm</option>
@@ -53,6 +86,18 @@ export default function Sidebar() {
                                 name="quantity"
                                 min="1"
                                 defaultValue="20"
+                                value={unit.quantity || ""}
+                                onChange={(e) =>
+                                    setUnit({
+                                        ...unit,
+                                        quantity: Math.min(
+                                            500,
+                                            Math.max(0, Math.floor(
+                                                Number(e.target.value),
+                                            ))
+                                        )
+                                    })
+                                }
                             />
                         </div>
                     </div>
@@ -61,29 +106,89 @@ export default function Sidebar() {
                 <section className="form-section">
                     <h2>Images</h2>
 
-                    <div className="image-grid">
-                        <ImageUpload label="Soldier" />
-                        <ImageUpload label="Champion" />
-                        <ImageUpload label="Musician" />
-                        <ImageUpload label="Standard" />
-                    </div>
+                    <label className="image-upload">
+                        {unit.soldierImage ? (
+                            <img
+                                src={unit.soldierImage}
+                                alt="soldier"
+                                className="image-preview"
+                            />
+                        ) : (
+                            <>
+                                <span className="upload-icon">+</span>
+                                <span>Soldier</span>
+                            </>
+                        )}
+                    </label>
+                    <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        onChange={handleImageUpload}
+                    />
                 </section>
 
                 <section className="form-section">
                     <h2>Customization</h2>
 
                     <label className="checkbox-group">
-                        <input type="checkbox" defaultChecked />
+                        <input
+                            type="checkbox"
+                            checked={unit.showName}
+                            onChange={(e) =>
+                                setUnit({
+                                    ...unit,
+                                    showName: e.target.checked,
+                                })
+                            }
+                        />
                         Show name
                     </label>
 
                     <label className="checkbox-group">
-                        <input type="checkbox" />
+                        <input
+                            type="checkbox"
+                            checked={unit.showStats}
+                            onChange={(e) =>
+                                setUnit({
+                                    ...unit,
+                                    showStats: e.target.checked,
+                                })
+                            }
+                        />
                         Show stats
                     </label>
 
+                    {unit.showStats && (
+                        <div className="form-group">
+                            <label htmlFor="stats">
+                                Stats
+                            </label>
+
+                            <input
+                                type="text"
+                                id="stats"
+                                value={unit.stats}
+                                onChange={(e) =>
+                                    setUnit({
+                                        ...unit,
+                                        stats: e.target.value
+                                    })
+                                }
+                            />
+                        </div>
+                    )}
+
                     <label className="checkbox-group">
-                        <input type="checkbox" defaultChecked />
+                        <input
+                            type="checkbox"
+                            checked={unit.showCutLines}
+                            onChange={(e) =>
+                                setUnit({
+                                    ...unit,
+                                    showCutLines: e.target.checked,
+                                })
+                            }
+                        />
                         Show cutting lines
                     </label>
                 </section>
@@ -96,16 +201,3 @@ export default function Sidebar() {
     )
 }
 
-function ImageUpload({ label }: { label: string }) {
-    return (
-        <label className="image-upload">
-            <span className="upload-icon">+</span>
-            <span>{label}</span>
-
-            <input
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-            />
-        </label>
-    )
-}
