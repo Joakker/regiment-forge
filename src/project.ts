@@ -1,6 +1,6 @@
 import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate'
 import { presets } from './bases.ts'
-import type { Unit } from './types/Unit'
+import { commandRoles, type Unit } from './types/Unit.ts'
 
 const roles = ['soldierImage', 'championImage', 'musicianImage', 'bannerImage'] as const
 const formats = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', svg: 'image/svg+xml' }
@@ -26,6 +26,19 @@ function checkProject({units, selected}: Project) {
       || ![u.showName,u.showStats,u.showCutLines].every(value => typeof value === 'boolean')
       || !roles.every(key => u[key] === null || typeof u[key] === 'string')) {
       throw Error('Invalid unit data in project.')
+    }
+    if (u.command !== undefined && (!u.command || typeof u.command !== 'object'
+      || Array.isArray(u.command)
+      || Object.entries(u.command).some(([key, value]) =>
+        typeof value !== 'boolean' || !commandRoles.some(role => role.key === key))
+      || commandRoles.filter(role => u.command?.[role.key]).length > u.quantity)) {
+      throw Error('Invalid command group in project.')
+    }
+    const stats = u.commandStats
+    if (stats !== undefined && (!stats || typeof stats !== 'object' || Array.isArray(stats)
+      || Object.entries(stats).some(([key, value]) =>
+        typeof value !== 'string' || !commandRoles.some(role => role.key === key)))) {
+      throw Error('Invalid command stats in project.')
     }
     ids.add(u.id)
     count += u.quantity
@@ -117,3 +130,5 @@ export async function loadProject(file: Blob): Promise<Project> {
   }
   return {units: project.units, selected: project.selected}
 }
+
+

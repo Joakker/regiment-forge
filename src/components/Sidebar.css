@@ -27,3 +27,8 @@ small{display:block;margin-top:4px;font-size:12px;color:var(--muted);font-weight
 .unit-picker{display:grid;grid-template-columns:minmax(0,1fr) 32px 32px;align-items:center;gap:5px}
 .unit-picker select{border-color:#665787;text-overflow:ellipsis}
 .unit-picker button:last-child:enabled:hover{color:#ff9696}
+.command small{margin-top:0}
+.command .upload{margin-top:10px;padding:10px}
+.command .upload img{width:42px;height:42px}
+.command .upload label{min-width:0;gap:10px}
+.command-stats{margin-top:10px;gap:6px}

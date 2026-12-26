@@ -1,6 +1,7 @@
-import { Copy, Trash2, Layers } from 'lucide-react'
+import { useState } from 'react'
+import { Crown, Copy, Trash2, Layers } from 'lucide-react'
 import { Flag, ImagePlus, SlidersHorizontal, Upload, X, Minus, Plus } from 'lucide-react'
-import type { Unit } from '../types/Unit'
+import { commandRoles, type CommandRole, type Unit } from '../types/Unit'
 import './Sidebar.css'
 
 import { sheetLayout } from '../capacity'
@@ -15,11 +16,28 @@ export default function Sidebar({unit, units, select, add, remove, update}: {
   remove: () => void
   update: (values: Partial<Omit<Unit, 'id'>>) => void
 }) {
-  function upload(file?: File) {
+  const count = commandRoles.filter(role => unit.command?.[role.key]).length
+  const minimum = Math.max(1, count)
+  type ImageKey = 'soldierImage' | CommandRole['image']
+  function artwork(key: ImageKey, label: string) {
+    const src = unit[key]
+    return (
+      <div className="upload">
+        <label>
+          {src ? <img src={src} alt={label}/> : <Upload/>}
+          <span>{src ? 'Change image' : 'Upload image'}<small>{!src && key !== 'soldierImage' ? 'Defaults to soldier artwork' : 'PNG, JPG or WebP'}</small></span>
+          <input aria-label={label + ' image'} type="file" accept="image/png,image/jpeg,image/webp"
+            onChange={e => { upload(key, e.target.files?.[0]); e.target.value = '' }}/>
+        </label>
+        {src && <button aria-label={'Remove ' + label + ' image'} onClick={() => update({[key]:null})}><X/></button>}
+      </div>
+    )
+  }
+  function upload(key: ImageKey, file?: File) {
     if (!file) return
     const reader = new FileReader()
     reader.onload = () => {
-      if (typeof reader.result === 'string') update({soldierImage: reader.result})
+      if (typeof reader.result === 'string') update({[key]: reader.result})
     }
     reader.readAsDataURL(file)
   }
@@ -67,10 +85,8 @@ export default function Sidebar({unit, units, select, add, remove, update}: {
         <div>
           <label htmlFor="quantity">Quantity</label>
           <div className="step">
-            <button aria-label="Decrease quantity" disabled={unit.quantity <= 1} onClick={() => update({quantity:unit.quantity-1})}><Minus/></button>
-            <input id="quantity" type="number" min="1" max="500" value={unit.quantity || ''}
-              onBlur={() => update({quantity:unit.quantity || 1})}
-              onChange={e => update({quantity:Math.min(500,Math.max(0,Math.floor(Number(e.target.value))))})}/>
+            <button aria-label="Decrease quantity" disabled={unit.quantity <= minimum} onClick={() => update({quantity:unit.quantity-1})}><Minus/></button>
+            <Quantity key={unit.id} value={unit.quantity} minimum={minimum} change={quantity => update({quantity})}/>
             <button aria-label="Increase quantity" disabled={unit.quantity >= 500} onClick={() => update({quantity:unit.quantity+1})}><Plus/></button>
           </div>
         </div>
@@ -79,15 +95,36 @@ export default function Sidebar({unit, units, select, add, remove, update}: {
     </section>
     <section>
       <h2><ImagePlus/>Unit artwork</h2>
-      <div className="upload">
-        <label>
-          {unit.soldierImage ? <img src={unit.soldierImage} alt="Soldier"/> : <Upload/>}
-          <span>{unit.soldierImage ? 'Change image' : 'Upload image'}<small>PNG, JPG or WebP</small></span>
-          <input type="file" accept="image/png,image/jpeg,image/webp"
-            onChange={e => { upload(e.target.files?.[0]); e.target.value = '' }}/>
-        </label>
-        {unit.soldierImage && <button aria-label="Remove image" onClick={() => update({soldierImage:null})}><X/></button>}
-      </div>
+      {artwork('soldierImage', 'Soldier')}
+    </section>
+    <section className="command">
+      <h2><Crown/>Command group</h2>
+      <small>Included in quantity · {unit.quantity - count} regular soldiers · {count} command</small>
+      {commandRoles.map(({key, label, image}) =>
+        <div key={key}>
+          <label className="toggle">
+            {label}
+            <input type="checkbox" checked={!!unit.command?.[key]}
+              onChange={e => {
+                const enabled = e.target.checked
+                update({
+                  command: {...unit.command, [key]: enabled},
+                  quantity: enabled ? Math.max(unit.quantity, count + 1) : unit.quantity
+                })
+              }}/>
+          </label>
+          {unit.command?.[key] && <>
+            {artwork(image, label)}
+            {unit.showStats && <label className="command-stats">
+              {label} stats
+              <input value={unit.commandStats?.[key] ?? ''}
+                placeholder={unit.stats || 'Use unit stats'}
+                onChange={e => update({commandStats: {...unit.commandStats, [key]: e.target.value}})}/>
+              <small>Leave blank to use unit stats.</small>
+            </label>}
+          </>}
+        </div>
+      )}
     </section>
     <section>
       <h2><SlidersHorizontal/>Display options</h2>
@@ -100,4 +137,19 @@ export default function Sidebar({unit, units, select, add, remove, update}: {
 }
 
 
+
+
+function Quantity({value, minimum, change}: {
+  value: number
+  minimum: number
+  change: (value: number) => void
+}) {
+  const [draft, setDraft] = useState<string | null>(null)
+  return <input id="quantity" type="number" min={minimum} max={500} value={draft ?? value}
+    onChange={e => {
+      setDraft(e.target.value)
+      change(Math.min(500, Math.max(minimum, Math.floor(Number(e.target.value)))))
+    }}
+    onBlur={() => setDraft(null)}/>
+}
 

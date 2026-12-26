@@ -31,3 +31,35 @@ test('rejects incomplete archives and unsupported manifests', async () => {
   manifest.units[0].baseSize = [0,0]
   await assert.rejects(open(), /unit data/)
 })
+
+test('command roles survive ZIP reload and appear once across page breaks', async () => {
+  const { projectPages } = await import('./src/capacity.ts')
+  const command = {champion:true, musician:true, banner:true}
+  const group = {...unit, command, championImage:unit.bannerImage, musicianImage:unit.soldierImage, quantity:80}
+  const original = {units:[group, {...unit,id:9,command:{musician:true}}],selected:2}
+  const loaded = await loadProject(await saveProject(original))
+  assert.deepEqual(loaded,original)
+  const pages = projectPages(loaded.units)
+  assert.ok(pages.length > 1)
+  const tokens = pages.flat()
+  assert.equal(tokens.length,92)
+  assert.deepEqual(tokens.filter(t=>t.role).map(t=>[t.unit.id,t.role.key]),
+    [[2,'champion'],[2,'musician'],[2,'banner'],[9,'musician']])
+  await assert.rejects(saveProject({units:[{...group,quantity:2}],selected:2}), /command group/)
+})
+
+test('command stats override unit stats independently and survive ZIP reload', async () => {
+  const { commandRoles, tokenStats } = await import('./src/types/Unit.ts')
+  const group = {...unit, command:{champion:true, musician:true, banner:true},
+    commandStats:{champion:'M 8  A 3', musician:'M 8  A 1', banner:'M 8  A 2'}}
+  const {units:[loaded]} = await loadProject(await saveProject({units:[group], selected:2}))
+  assert.deepEqual(commandRoles.map(role => tokenStats(loaded,role)), ['M 8  A 3','M 8  A 1','M 8  A 2'])
+  assert.equal(tokenStats(loaded), unit.stats)
+  assert.equal(tokenStats(unit,commandRoles[0]), unit.stats)
+  loaded.commandStats.champion = '  '
+  loaded.stats = 'M 9'
+  assert.equal(tokenStats(loaded,commandRoles[0]), 'M 9')
+  assert.equal(tokenStats(loaded,commandRoles[1]), 'M 8  A 1')
+  loaded.commandStats.banner = 42
+  await assert.rejects(saveProject({units:[loaded], selected:2}), /command stats/)
+})
