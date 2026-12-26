@@ -3,17 +3,17 @@ import type { Unit } from './types/Unit';
 
 import Header from './components/Header';
 import Sidebar from './components/Sidebar';
-import Toolbar from './components/Toolbar';
+import knight from './knight.svg'
 import Workspace from './components/Workspace';
-import StatusBar from './components/StatusBar';
+
 
 export default function App() {
   const [unit, setUnit] = useState<Unit>({
-    name: '',
+    name: 'Royal Guard',
     baseSize: 25,
     quantity: 20,
 
-    soldierImage: null,
+    soldierImage: knight,
     championImage: null,
     musicianImage: null,
     bannerImage: null,
@@ -22,12 +22,12 @@ export default function App() {
     showStats: true,
     showCutLines: true,
 
-    stats: '',
+    stats: 'M 4   WS 5   S 4   T 4',
   });
 
   return (
     <div className="app">
-      <Header />
+      <Header disabled={!unit.quantity} />
 
       <div className="editor">
         <Sidebar
@@ -35,11 +35,7 @@ export default function App() {
           setUnit={setUnit}
         />
 
-        <main className="main">
-          <Toolbar />
-          <Workspace unit={unit} />
-          <StatusBar />
-        </main>
+        <Workspace unit={unit} />
       </div>
     </div>
   )

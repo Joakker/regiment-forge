@@ -1,203 +1,70 @@
-import type React from "react";
-import type { Unit } from "../types/Unit";
-import "./Sidebar.css";
+import type { Dispatch, SetStateAction } from 'react'
+import { Flag, ImagePlus, SlidersHorizontal, Upload, X, Minus, Plus } from 'lucide-react'
+import type { Unit } from '../types/Unit'
+import './Sidebar.css'
 
-export default function Sidebar({ unit, setUnit }: {
-    unit: Unit;
-    setUnit: React.Dispatch<React.SetStateAction<Unit>>;
+export default function Sidebar({unit, setUnit}: {
+  unit: Unit
+  setUnit: Dispatch<SetStateAction<Unit>>
 }) {
-    function handleImageUpload(event: React.ChangeEvent<HTMLInputElement>) {
-        const file = event.target.files?.[0];
-        if (!file)
-            return;
-        const reader = new FileReader();
-
-        reader.onload = () => {
-            const image = reader.result;
-
-            if (typeof image !== "string")
-                return;
-
-            setUnit((unit: Unit) => ({
-                ...unit,
-                soldierImage: image,
-            }))
-        }
-
-        reader.readAsDataURL(file);
+  function update(values: Partial<Unit>) {
+    setUnit(previous => ({...previous, ...values}))
+  }
+  function upload(file?: File) {
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = () => {
+      if (typeof reader.result === 'string') update({soldierImage: reader.result})
     }
-
-    return (
-        <aside className="sidebar">
-            <form
-                className="sidebar-form"
-                onSubmit={(e) => e.preventDefault()}
-            >
-                <section className="form-section">
-                    <h2>Config</h2>
-
-                    <div className="form-group">
-                        <label htmlFor="unitName">
-                            Nombre de la unidad
-                        </label>
-
-                        <input
-                            type="text"
-                            id="unitName"
-                            name="unitName"
-                            placeholder="Nombre de la unidad"
-                            value={unit.name}
-                            onChange={(e) => setUnit({ ...unit, name: e.target.value })}
-                        />
-                    </div>
-
-                    <div className="form-row">
-                        <div className="form-group">
-                            <label htmlFor="baseSize">
-                                Base
-                            </label>
-
-                            <select
-                                id="baseSize"
-                                name="baseSize"
-                                value={unit.baseSize}
-                                onChange={(e) =>
-                                    setUnit({
-                                        ...unit,
-                                        baseSize: Number(e.target.value)
-                                    })}
-                            >
-                                <option value="20">20 × 20 mm</option>
-                                <option value="25">25 × 25 mm</option>
-                                <option value="30">30 × 30 mm</option>
-                                <option value="40">40 × 40 mm</option>
-                                <option value="50">50 × 50 mm</option>
-                            </select>
-                        </div>
-
-                        <div className="form-group">
-                            <label htmlFor="quantity">
-                                Cantidad
-                            </label>
-
-                            <input
-                                type="number"
-                                id="quantity"
-                                name="quantity"
-                                min="1"
-                                defaultValue="20"
-                                value={unit.quantity || ""}
-                                onChange={(e) =>
-                                    setUnit({
-                                        ...unit,
-                                        quantity: Math.min(
-                                            500,
-                                            Math.max(0, Math.floor(
-                                                Number(e.target.value),
-                                            ))
-                                        )
-                                    })
-                                }
-                            />
-                        </div>
-                    </div>
-                </section>
-
-                <section className="form-section">
-                    <h2>Images</h2>
-
-                    <label className="image-upload">
-                        {unit.soldierImage ? (
-                            <img
-                                src={unit.soldierImage}
-                                alt="soldier"
-                                className="image-preview"
-                            />
-                        ) : (
-                            <>
-                                <span className="upload-icon">+</span>
-                                <span>Soldier</span>
-                            </>
-                        )}
-                    </label>
-                    <input
-                        type="file"
-                        accept="image/png,image/jpeg,image/webp"
-                        onChange={handleImageUpload}
-                    />
-                </section>
-
-                <section className="form-section">
-                    <h2>Customization</h2>
-
-                    <label className="checkbox-group">
-                        <input
-                            type="checkbox"
-                            checked={unit.showName}
-                            onChange={(e) =>
-                                setUnit({
-                                    ...unit,
-                                    showName: e.target.checked,
-                                })
-                            }
-                        />
-                        Show name
-                    </label>
-
-                    <label className="checkbox-group">
-                        <input
-                            type="checkbox"
-                            checked={unit.showStats}
-                            onChange={(e) =>
-                                setUnit({
-                                    ...unit,
-                                    showStats: e.target.checked,
-                                })
-                            }
-                        />
-                        Show stats
-                    </label>
-
-                    {unit.showStats && (
-                        <div className="form-group">
-                            <label htmlFor="stats">
-                                Stats
-                            </label>
-
-                            <input
-                                type="text"
-                                id="stats"
-                                value={unit.stats}
-                                onChange={(e) =>
-                                    setUnit({
-                                        ...unit,
-                                        stats: e.target.value
-                                    })
-                                }
-                            />
-                        </div>
-                    )}
-
-                    <label className="checkbox-group">
-                        <input
-                            type="checkbox"
-                            checked={unit.showCutLines}
-                            onChange={(e) =>
-                                setUnit({
-                                    ...unit,
-                                    showCutLines: e.target.checked,
-                                })
-                            }
-                        />
-                        Show cutting lines
-                    </label>
-                </section>
-
-                <button type="submit" className="primary-button">
-                    +Add unit
-                </button>
-            </form>
-        </aside>
-    )
+    reader.readAsDataURL(file)
+  }
+  function toggle(key: 'showName' | 'showStats' | 'showCutLines', label: string) {
+    return <label className="toggle">{label}
+      <input type="checkbox" checked={unit[key]} onChange={e => update({[key]: e.target.checked})}/>
+    </label>
+  }
+  return <aside>
+    <section>
+      <h2><Flag/>Unit details</h2>
+      <label>Unit name
+        <input value={unit.name} placeholder="Enter unit name" onChange={e => update({name:e.target.value})}/>
+      </label>
+      <div className="row">
+        <label>Base size
+          <select value={unit.baseSize} onChange={e => update({baseSize:Number(e.target.value)})}>
+            {[20,25,30,40,50].map(size => <option key={size} value={size}>{size} × {size} mm</option>)}
+          </select>
+        </label>
+        <div>
+          <label htmlFor="quantity">Quantity</label>
+          <div className="step">
+            <button aria-label="Decrease quantity" disabled={unit.quantity <= 1} onClick={() => update({quantity:unit.quantity-1})}><Minus/></button>
+            <input id="quantity" type="number" min="1" max="500" value={unit.quantity || ''}
+              onBlur={() => update({quantity:unit.quantity || 1})}
+              onChange={e => update({quantity:Math.min(500,Math.max(0,Math.floor(Number(e.target.value))))})}/>
+            <button aria-label="Increase quantity" disabled={unit.quantity >= 500} onClick={() => update({quantity:unit.quantity+1})}><Plus/></button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section>
+      <h2><ImagePlus/>Unit artwork</h2>
+      <div className="upload">
+        <label>
+          {unit.soldierImage ? <img src={unit.soldierImage} alt="Soldier"/> : <Upload/>}
+          <span>{unit.soldierImage ? 'Change image' : 'Upload image'}<small>PNG, JPG or WebP</small></span>
+          <input type="file" accept="image/png,image/jpeg,image/webp"
+            onChange={e => { upload(e.target.files?.[0]); e.target.value = '' }}/>
+        </label>
+        {unit.soldierImage && <button aria-label="Remove image" onClick={() => update({soldierImage:null})}><X/></button>}
+      </div>
+    </section>
+    <section>
+      <h2><SlidersHorizontal/>Display options</h2>
+      {toggle('showName','Show unit name')}
+      {toggle('showStats','Show stats')}
+      {unit.showStats && <input aria-label="Unit stats" value={unit.stats} placeholder="Enter stats" onChange={e => update({stats:e.target.value})}/>}
+      {toggle('showCutLines','Show cut lines')}
+    </section>
+  </aside>
 }
-

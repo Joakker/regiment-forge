@@ -1,6 +1,8 @@
 import type { Unit } from "../types/Unit";
 import Token from "./Token";
 
+import { capacity } from "../capacity"
+
 export default function PrintSheet({ unit }: { unit: Unit }) {
     const pageWidth = 210;
     const pageHeight = 297;
@@ -9,11 +11,7 @@ export default function PrintSheet({ unit }: { unit: Unit }) {
     const size = unit.baseSize;
 
     const columns = Math.floor((pageWidth - margin * 2) / size);
-    const rows = Math.floor((pageHeight - margin * 2) / size);
-
-    const capacity = columns * rows;
-
-    const tokenCount = Math.min(unit.quantity, capacity);
+    const tokenCount = Math.min(unit.quantity, capacity(size));
 
     return (
         <svg
@@ -29,7 +27,7 @@ export default function PrintSheet({ unit }: { unit: Unit }) {
                 const column = index % columns;
                 const row = Math.floor(index / columns);
 
-                const x = margin + column * size;
+                const x = (pageWidth - columns * size) / 2 + column * size;
                 const y = margin + row * size;
 
                 return (
@@ -44,3 +42,4 @@ export default function PrintSheet({ unit }: { unit: Unit }) {
         </svg>
     )
 }
+
