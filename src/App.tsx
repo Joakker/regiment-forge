@@ -10,7 +10,7 @@ import Workspace from './components/Workspace';
 export default function App() {
   const [unit, setUnit] = useState<Unit>({
     name: 'Royal Guard',
-    baseSize: 25,
+    baseSize: [25, 25],
     quantity: 20,
 
     soldierImage: knight,

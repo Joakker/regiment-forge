@@ -1,6 +1,8 @@
+export type BaseSize = readonly [width: number, depth: number]
+
 export interface Unit {
     name: string;
-    baseSize: number;
+    baseSize: BaseSize;
     quantity: number;
 
     soldierImage: string | null;

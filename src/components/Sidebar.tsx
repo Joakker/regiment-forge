@@ -3,6 +3,15 @@ import { Flag, ImagePlus, SlidersHorizontal, Upload, X, Minus, Plus } from 'luci
 import type { Unit } from '../types/Unit'
 import './Sidebar.css'
 
+import { sheetLayout } from '../capacity'
+
+const baseGroups = {
+  Square: [[20,20], [25,25], [30,30], [40,40], [50,50]],
+  Cavalry: [[25,50], [30,60], [40,60]],
+  'Epic scale': [[20,40], [40,20]],
+} as const
+const presets = Object.values(baseGroups).flat()
+
 export default function Sidebar({unit, setUnit}: {
   unit: Unit
   setUnit: Dispatch<SetStateAction<Unit>>
@@ -31,8 +40,17 @@ export default function Sidebar({unit, setUnit}: {
       </label>
       <div className="row">
         <label>Base size
-          <select value={unit.baseSize} onChange={e => update({baseSize:Number(e.target.value)})}>
-            {[20,25,30,40,50].map(size => <option key={size} value={size}>{size} × {size} mm</option>)}
+          <select value={unit.baseSize.join('x')} onChange={e => {
+            const baseSize = presets.find(size => size.join('x') === e.target.value)
+            if (baseSize) update({baseSize})
+          }}>
+            {Object.entries(baseGroups).map(([group, sizes]) =>
+              <optgroup key={group} label={group}>
+                {sizes.map(([width, depth]) =>
+                  <option key={width + 'x' + depth} value={width + 'x' + depth}>{width} × {depth} mm</option>
+                )}
+              </optgroup>
+            )}
           </select>
         </label>
         <div>
@@ -46,6 +64,7 @@ export default function Sidebar({unit, setUnit}: {
           </div>
         </div>
       </div>
+      <small>Width × depth · {sheetLayout(unit.baseSize).capacity} tokens per A4 sheet</small>
     </section>
     <section>
       <h2><ImagePlus/>Unit artwork</h2>
@@ -68,3 +87,4 @@ export default function Sidebar({unit, setUnit}: {
     </section>
   </aside>
 }
+

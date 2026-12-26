@@ -1,17 +1,12 @@
 import type { Unit } from "../types/Unit";
 import Token from "./Token";
 
-import { capacity } from "../capacity"
+import { sheetLayout } from "../capacity"
 
 export default function PrintSheet({ unit }: { unit: Unit }) {
-    const pageWidth = 210;
-    const pageHeight = 297;
-    const margin = 10;
-
-    const size = unit.baseSize;
-
-    const columns = Math.floor((pageWidth - margin * 2) / size);
-    const tokenCount = Math.min(unit.quantity, capacity(size));
+    const [width, depth] = unit.baseSize;
+    const { pageWidth, pageHeight, margin, columns, capacity } = sheetLayout(unit.baseSize);
+    const tokenCount = Math.min(unit.quantity, capacity);
 
     return (
         <svg
@@ -27,8 +22,8 @@ export default function PrintSheet({ unit }: { unit: Unit }) {
                 const column = index % columns;
                 const row = Math.floor(index / columns);
 
-                const x = (pageWidth - columns * size) / 2 + column * size;
-                const y = margin + row * size;
+                const x = (pageWidth - columns * width) / 2 + column * width;
+                const y = margin + row * depth;
 
                 return (
                     <Token
@@ -42,4 +37,5 @@ export default function PrintSheet({ unit }: { unit: Unit }) {
         </svg>
     )
 }
+
 
