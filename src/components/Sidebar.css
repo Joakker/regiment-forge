@@ -32,3 +32,48 @@ small{display:block;margin-top:4px;font-size:12px;color:var(--muted);font-weight
 .command .upload img{width:42px;height:42px}
 .command .upload label{min-width:0;gap:10px}
 .command-stats{margin-top:10px;gap:6px}
+.height-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  --rail: linear-gradient(to right, var(--accent) var(--progress), #555365 var(--progress));
+  --knob: var(--accent);
+}
+.height-slider:hover, .height-slider:active { --knob: #e0d3ff; }
+.height-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 6px;
+  background: var(--rail);
+}
+.height-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -5px;
+  border: 2px solid var(--panel);
+  border-radius: 50%;
+  background: var(--knob);
+}
+.height-slider::-moz-range-track {
+  height: 6px;
+  border-radius: 6px;
+  background: var(--rail);
+}
+.height-slider::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--panel);
+  border-radius: 50%;
+  background: var(--knob);
+}
+@media (forced-colors: active) {
+  .height-slider { --rail: CanvasText; --knob: Highlight; }
+}
+.fold-guide{font-size:13px;line-height:1.55;color:#d4d3df;border-left:2px solid var(--accent);padding-left:12px}
+.fold-guide strong{display:block;color:var(--accent);margin-bottom:4px}

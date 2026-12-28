@@ -14,6 +14,9 @@ export function tokenStats(unit: Unit, role?: CommandRole) {
 }
 
 export interface Unit {
+    papercraft?: boolean;
+    figureHeight?: number;
+    backImage?: string | null;
     commandStats?: Partial<Record<CommandRole['key'], string>>;
     command?: Partial<Record<CommandRole['key'], boolean>>;
     id: number;
@@ -32,5 +35,6 @@ export interface Unit {
 
     stats: string;
 }
+
 
 

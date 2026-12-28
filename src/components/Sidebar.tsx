@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { Crown, Copy, Trash2, Layers } from 'lucide-react'
 import { Flag, ImagePlus, SlidersHorizontal, Upload, X, Minus, Plus } from 'lucide-react'
 import { commandRoles, type CommandRole, type Unit } from '../types/Unit'
@@ -18,14 +18,15 @@ export default function Sidebar({unit, units, select, add, remove, update}: {
 }) {
   const count = commandRoles.filter(role => unit.command?.[role.key]).length
   const minimum = Math.max(1, count)
-  type ImageKey = 'soldierImage' | CommandRole['image']
+  const layout = sheetLayout(unit)
+  type ImageKey = 'backImage' | 'soldierImage' | CommandRole['image']
   function artwork(key: ImageKey, label: string) {
     const src = unit[key]
     return (
       <div className="upload">
         <label>
           {src ? <img src={src} alt={label}/> : <Upload/>}
-          <span>{src ? 'Change image' : 'Upload image'}<small>{!src && key !== 'soldierImage' ? 'Defaults to soldier artwork' : 'PNG, JPG or WebP'}</small></span>
+          <span>{src ? 'Change image' : 'Upload image'}<small>{!src && key === 'backImage' ? 'Mirrors the front by default' : !src && key !== 'soldierImage' ? 'Defaults to soldier artwork' : 'PNG, JPG or WebP'}</small></span>
           <input aria-label={label + ' image'} type="file" accept="image/png,image/jpeg,image/webp"
             onChange={e => { upload(key, e.target.files?.[0]); e.target.value = '' }}/>
         </label>
@@ -41,9 +42,9 @@ export default function Sidebar({unit, units, select, add, remove, update}: {
     }
     reader.readAsDataURL(file)
   }
-  function toggle(key: 'showName' | 'showStats' | 'showCutLines', label: string) {
+  function toggle(key: 'papercraft' | 'showName' | 'showStats' | 'showCutLines', label: string) {
     return <label className="toggle">{label}
-      <input type="checkbox" checked={unit[key]} onChange={e => update({[key]: e.target.checked})}/>
+      <input type="checkbox" checked={!!unit[key]} onChange={e => update({[key]: e.target.checked})}/>
     </label>
   }
   return <aside>
@@ -91,11 +92,30 @@ export default function Sidebar({unit, units, select, add, remove, update}: {
           </div>
         </div>
       </div>
-      <small>Width × depth · {sheetLayout(unit.baseSize).capacity} per A4 sheet if printed alone</small>
+      {toggle('papercraft', 'Papercraft standees')}
+      {unit.papercraft && <>
+        <label>Figure height · {layout.height} mm
+          <input className="height-slider" type="range" min="10" max="100" value={layout.height}
+            aria-valuetext={layout.height + ' mm'}
+            style={{'--progress': ((layout.height - 10) / 90) * 100 + '%'} as CSSProperties}
+            onChange={e => update({figureHeight: Number(e.target.value)})}/>
+        </label>
+        <div className="fold-guide">
+          <strong>Assembly · print at 100%</strong>
+          Cut around the solid outline. Fold the dashed center line so the blank sides touch.
+          Glue the two upright panels together. Fold both feet outward along the other dashed lines.
+        </div>
+      </>}
+      <small>{layout.width} × {layout.depth} mm flat · {layout.capacity} per A4 sheet if printed alone</small>
     </section>
     <section>
       <h2><ImagePlus/>Unit artwork</h2>
+      {unit.papercraft && <small>Front · regular soldiers</small>}
       {artwork('soldierImage', 'Soldier')}
+      {unit.papercraft && <>
+        <small>Back · all figures in this unit</small>
+        {artwork('backImage', 'Back')}
+      </>}
     </section>
     <section className="command">
       <h2><Crown/>Command group</h2>
@@ -131,7 +151,7 @@ export default function Sidebar({unit, units, select, add, remove, update}: {
       {toggle('showName','Show unit name')}
       {toggle('showStats','Show stats')}
       {unit.showStats && <input aria-label="Unit stats" value={unit.stats} placeholder="Enter stats" onChange={e => update({stats:e.target.value})}/>}
-      {toggle('showCutLines','Show cut lines')}
+      {toggle('showCutLines',unit.papercraft ? 'Show cut and fold lines' : 'Show cut lines')}
     </section>
   </aside>
 }
@@ -152,4 +172,5 @@ function Quantity({value, minimum, change}: {
     }}
     onBlur={() => setDraft(null)}/>
 }
+
 

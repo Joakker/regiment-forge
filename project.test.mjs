@@ -63,3 +63,29 @@ test('command stats override unit stats independently and survive ZIP reload', a
   loaded.commandStats.banner = 42
   await assert.rejects(saveProject({units:[loaded], selected:2}), /command stats/)
 })
+
+test('standees preserve base dimensions, folds and artwork across mixed pages', async () => {
+  const { sheetLayout, projectPages } = await import('./src/capacity.ts')
+  const figure = {...unit, papercraft:true, figureHeight:32, backImage:unit.bannerImage, quantity:16}
+  const original = {units:[figure,{...unit,id:6}],selected:2}
+  const restored = await loadProject(await saveProject(original))
+  assert.deepEqual(restored, original)
+  const layout = sheetLayout(figure)
+  assert.deepEqual(layout.folds,[25,57,89])
+  assert.equal(layout.depth,114)
+  assert.equal(layout.capacity,14)
+  const pages = projectPages(restored.units)
+  assert.equal(pages[0].length,14)
+  assert.equal(pages.flat().length,28)
+  for (const page of pages) {
+    for (const [i, token] of page.entries()) {
+      const {width,depth} = sheetLayout(token.unit)
+      assert.ok(token.x + width <= 200 && token.y + depth <= 287)
+      for (const prev of page.slice(0,i)) {
+        const prevSize = sheetLayout(prev.unit)
+        assert.ok(prev.x + prevSize.width <= token.x || prev.y + prevSize.depth <= token.y)
+      }
+    }
+  }
+  await assert.rejects(saveProject({units:[{...figure,figureHeight:150}],selected:2}), /Invalid unit/)
+})

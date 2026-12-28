@@ -2,7 +2,7 @@ import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate'
 import { presets } from './bases.ts'
 import { commandRoles, type Unit } from './types/Unit.ts'
 
-const roles = ['soldierImage', 'championImage', 'musicianImage', 'bannerImage'] as const
+const roles = ['soldierImage', 'championImage', 'musicianImage', 'bannerImage', 'backImage'] as const
 const formats = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', svg: 'image/svg+xml' }
 const maxBytes = 100 * 1024 * 1024
 const maxManifest = 2 * 1024 * 1024
@@ -24,7 +24,9 @@ function checkProject({units, selected}: Project) {
       || !Number.isInteger(u.quantity) || u.quantity < 1 || u.quantity > 500
       || typeof u.name !== 'string' || typeof u.stats !== 'string'
       || ![u.showName,u.showStats,u.showCutLines].every(value => typeof value === 'boolean')
-      || !roles.every(key => u[key] === null || typeof u[key] === 'string')) {
+      || (u.papercraft !== undefined && typeof u.papercraft !== 'boolean')
+      || (u.figureHeight !== undefined && (!Number.isInteger(u.figureHeight) || u.figureHeight < 10 || u.figureHeight > 100))
+      || !roles.every(key => (key === 'backImage' && u[key] === undefined) || u[key] === null || typeof u[key] === 'string')) {
       throw Error('Invalid unit data in project.')
     }
     if (u.command !== undefined && (!u.command || typeof u.command !== 'object'
@@ -56,7 +58,7 @@ export async function saveProject(project: Project) {
   for (const unit of units) {
     for (const key of roles) {
       const source = unit[key]
-      if (source === null) continue
+      if (source == null) continue
       let path = paths.get(source)
       if (!path) {
         const response = await fetch(source)
@@ -112,7 +114,7 @@ export async function loadProject(file: Blob): Promise<Project> {
   for (const unit of project.units as Unit[]) {
     for (const key of roles) {
       const path = unit[key]
-      if (path === null) continue
+      if (path == null) continue
       if (!names.has(path) || !path.startsWith('images/')) throw Error('Missing project artwork.')
       let url = images.get(path)
       if (!url) {
@@ -130,5 +132,6 @@ export async function loadProject(file: Blob): Promise<Project> {
   }
   return {units: project.units, selected: project.selected}
 }
+
 
 
