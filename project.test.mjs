@@ -89,3 +89,18 @@ test('standees preserve base dimensions, folds and artwork across mixed pages', 
   }
   await assert.rejects(saveProject({units:[{...figure,figureHeight:150}],selected:2}), /Invalid unit/)
 })
+
+test('custom decimal bases fit A4 and survive project reload', async () => {
+  const { sheetLayout, projectPages } = await import('./src/capacity.ts')
+  const custom = {...unit, customBase:true, baseSize:[12.5,27.7], quantity:151}
+  const project = {units:[custom], selected:2}
+  assert.deepEqual(await loadProject(await saveProject(project)), project)
+  assert.equal(sheetLayout(custom).capacity,150)
+  assert.deepEqual(projectPages([custom]).map(page => page.length),[150,1])
+  const folded = {...custom, papercraft:true, figureHeight:32, baseSize:[190,213]}
+  assert.equal(sheetLayout(folded).capacity,1)
+  await saveProject({units:[folded],selected:2})
+  for (const baseSize of [[190.1,20],[20,213.1],[9.9,25],[20.01,25]]) {
+    await assert.rejects(saveProject({units:[{...folded,baseSize}],selected:2}), /Invalid unit/)
+  }
+})

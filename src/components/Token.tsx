@@ -5,11 +5,12 @@ export default function Token({ unit, role, x, y }: Placement) {
     const stats = tokenStats(unit, role);
     const [width, depth] = unit.baseSize;
 
-    const nameHeight = unit.showName ? 4 : 0;
-    const statsHeight = unit.showStats ? 4 : 0;
+    const scale = Math.min(1, depth / 20);
+    const nameHeight = unit.showName ? 4 * scale : 0;
+    const statsHeight = unit.showStats ? 4 * scale : 0;
 
     const artwork = (role && unit[role.image]) || unit.soldierImage;
-    const roleHeight = role ? 3.5 : 0;
+    const roleHeight = role ? 3.5 * scale : 0;
     const imageHeight = depth - nameHeight - statsHeight - roleHeight;
 
     return (
@@ -34,8 +35,8 @@ export default function Token({ unit, role, x, y }: Placement) {
             {role && (
                 <g>
                     <rect y={imageHeight} width={width} height={roleHeight} fill="#423466"/>
-                    <text x={width / 2} y={imageHeight + 2.5} textAnchor="middle"
-                        fontSize={2} fontWeight="bold" fill="white">
+                    <text x={width / 2} y={imageHeight + 2.5 * scale} textAnchor="middle"
+                        fontSize={Math.min(2 * scale, (width-2)/role.label.length)} fontWeight="bold" fill="white">
                         {role.label}
                     </text>
                 </g>
@@ -44,9 +45,9 @@ export default function Token({ unit, role, x, y }: Placement) {
             {unit.showName && (
                 <text
                     x={width / 2}
-                    y={imageHeight + roleHeight + 3}
+                    y={imageHeight + roleHeight + 3 * scale}
                     textAnchor="middle"
-                    fontSize={Math.min(2.5, (width-2)/unit.name.length)}
+                    fontSize={Math.min(2.5 * scale, (width-2)/unit.name.length)}
                     fontWeight="bold"
                     fill="#29253e" style={{whiteSpace:"pre"}}
                 >
@@ -57,9 +58,9 @@ export default function Token({ unit, role, x, y }: Placement) {
             {unit.showStats && (
                 <text
                     x={width / 2}
-                    y={depth - 1}
+                    y={depth - scale}
                     textAnchor="middle"
-                    fontSize={Math.min(2, (width-2)/stats.length)}
+                    fontSize={Math.min(2 * scale, (width-2)/stats.length)}
                     fill="#29253e" style={{whiteSpace:"pre"}}
                 >
                     {stats}
@@ -78,5 +79,6 @@ export default function Token({ unit, role, x, y }: Placement) {
         </g>
     )
 }
+
 
 

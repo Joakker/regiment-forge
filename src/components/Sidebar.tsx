@@ -4,7 +4,7 @@ import { Flag, ImagePlus, SlidersHorizontal, Upload, X, Minus, Plus } from 'luci
 import { commandRoles, type CommandRole, type Unit } from '../types/Unit'
 import './Sidebar.css'
 
-import { sheetLayout } from '../capacity'
+import { sheetLayout, baseLimits, validDimension } from '../capacity'
 
 import { baseGroups, presets } from '../bases'
 
@@ -19,6 +19,8 @@ export default function Sidebar({unit, units, select, add, remove, update}: {
   const count = commandRoles.filter(role => unit.command?.[role.key]).length
   const minimum = Math.max(1, count)
   const layout = sheetLayout(unit)
+  const {maxWidth, maxDepth, maxHeight} = baseLimits(unit)
+  const custom = unit.customBase || !presets.some(size => size.join('x') === unit.baseSize.join('x'))
   type ImageKey = 'backImage' | 'soldierImage' | CommandRole['image']
   function artwork(key: ImageKey, label: string) {
     const src = unit[key]
@@ -42,7 +44,7 @@ export default function Sidebar({unit, units, select, add, remove, update}: {
     }
     reader.readAsDataURL(file)
   }
-  function toggle(key: 'papercraft' | 'showName' | 'showStats' | 'showCutLines', label: string) {
+  function toggle(key: 'showName' | 'showStats' | 'showCutLines', label: string) {
     return <label className="toggle">{label}
       <input type="checkbox" checked={!!unit[key]} onChange={e => update({[key]: e.target.checked})}/>
     </label>
@@ -70,9 +72,10 @@ export default function Sidebar({unit, units, select, add, remove, update}: {
       </label>
       <div className="row">
         <label>Base size
-          <select value={unit.baseSize.join('x')} onChange={e => {
+          <select value={custom ? 'custom' : unit.baseSize.join('x')} onChange={e => {
             const baseSize = presets.find(size => size.join('x') === e.target.value)
-            if (baseSize) update({baseSize})
+            if (baseSize) update({baseSize, customBase:false})
+            else update({customBase:true})
           }}>
             {Object.entries(baseGroups).map(([group, sizes]) =>
               <optgroup key={group} label={group}>
@@ -81,6 +84,7 @@ export default function Sidebar({unit, units, select, add, remove, update}: {
                 )}
               </optgroup>
             )}
+            <option value="custom">Custom size</option>
           </select>
         </label>
         <div>
@@ -92,12 +96,22 @@ export default function Sidebar({unit, units, select, add, remove, update}: {
           </div>
         </div>
       </div>
-      {toggle('papercraft', 'Papercraft standees')}
+      {custom && <div className="row" key={unit.id}>
+        <Dimension label="Width" value={unit.baseSize[0]} max={maxWidth}
+          change={width => update({baseSize:[width, unit.baseSize[1]]})}/>
+        <Dimension label="Depth" value={unit.baseSize[1]} max={maxDepth}
+          change={depth => update({baseSize:[unit.baseSize[0], depth]})}/>
+      </div>}
+      <label className="toggle">Papercraft standees
+        <input type="checkbox" checked={!!unit.papercraft} disabled={maxHeight < 10}
+          onChange={e => update({papercraft:e.target.checked, figureHeight:Math.min(unit.figureHeight ?? 32, maxHeight)})}/>
+      </label>
+      {maxHeight < 10 && <small>Reduce depth to 257 mm or less to enable standees.</small>}
       {unit.papercraft && <>
         <label>Figure height · {layout.height} mm
-          <input className="height-slider" type="range" min="10" max="100" value={layout.height}
+          <input className="height-slider" type="range" min="10" max={maxHeight} value={layout.height}
             aria-valuetext={layout.height + ' mm'}
-            style={{'--progress': ((layout.height - 10) / 90) * 100 + '%'} as CSSProperties}
+            style={{'--progress': ((layout.height - 10) / Math.max(1, maxHeight - 10)) * 100 + '%'} as CSSProperties}
             onChange={e => update({figureHeight: Number(e.target.value)})}/>
         </label>
         <div className="fold-guide">
@@ -174,3 +188,24 @@ function Quantity({value, minimum, change}: {
 }
 
 
+
+function Dimension({label, value, max, change}: {
+  label: string
+  value: number
+  max: number
+  change: (value: number) => void
+}) {
+  const [draft, setDraft] = useState<string | null>(null)
+  const invalid = draft !== null && !validDimension(Number(draft), max)
+  return <label>{label} (mm)
+    <input type="number" min={10} max={max} step="0.1" value={draft ?? value}
+      aria-invalid={invalid}
+      onChange={event => {
+        setDraft(event.target.value)
+        const next = event.target.valueAsNumber
+        if (validDimension(next, max)) change(next)
+      }}
+      onBlur={() => setDraft(null)}/>
+    <small>{10}–{max} mm · 0.1 mm steps</small>
+  </label>
+}

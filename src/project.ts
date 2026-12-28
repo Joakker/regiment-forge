@@ -1,5 +1,5 @@
 import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate'
-import { presets } from './bases.ts'
+import { baseLimits, validDimension } from './capacity.ts'
 import { commandRoles, type Unit } from './types/Unit.ts'
 
 const roles = ['soldierImage', 'championImage', 'musicianImage', 'bannerImage', 'backImage'] as const
@@ -20,7 +20,9 @@ function checkProject({units, selected}: Project) {
   for (const u of units) {
     if (!Number.isSafeInteger(u.id) || u.id < 1 || u.id > 2147483647 || ids.has(u.id)
       || !Array.isArray(u.baseSize) || u.baseSize.length !== 2
-      || !presets.some(([w,d]) => w === u.baseSize[0] && d === u.baseSize[1])
+      || !validDimension(u.baseSize[0], baseLimits(u).maxWidth)
+      || !validDimension(u.baseSize[1], baseLimits(u).maxDepth)
+      || (u.customBase !== undefined && typeof u.customBase !== 'boolean')
       || !Number.isInteger(u.quantity) || u.quantity < 1 || u.quantity > 500
       || typeof u.name !== 'string' || typeof u.stats !== 'string'
       || ![u.showName,u.showStats,u.showCutLines].every(value => typeof value === 'boolean')
@@ -132,6 +134,7 @@ export async function loadProject(file: Blob): Promise<Project> {
   }
   return {units: project.units, selected: project.selected}
 }
+
 
 
 

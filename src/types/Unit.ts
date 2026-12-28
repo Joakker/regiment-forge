@@ -22,6 +22,7 @@ export interface Unit {
     id: number;
     name: string;
     baseSize: BaseSize;
+    customBase?: boolean;
     quantity: number;
 
     soldierImage: string | null;
@@ -35,6 +36,7 @@ export interface Unit {
 
     stats: string;
 }
+
 
 
 
