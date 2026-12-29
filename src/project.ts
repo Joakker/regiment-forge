@@ -11,9 +11,11 @@ const tooLarge = 'Project exceeds the 100 MB archive or 2 MB manifest limit.'
 export interface Project {
   units: Unit[]
   selected: number
+  optimize?: boolean
 }
 
-function checkProject({units, selected}: Project) {
+function checkProject({units, selected, optimize}: Project) {
+  if (optimize !== undefined && typeof optimize !== 'boolean') throw Error('Invalid layout setting.')
   const ids = new Set<number>()
   let count = 0
   if (!Array.isArray(units) || !units.length) throw Error('No units found.')
@@ -77,7 +79,7 @@ export async function saveProject(project: Project) {
       unit[key] = path
     }
   }
-  const manifest = strToU8(JSON.stringify({version: 1, selected: project.selected, units}, null, 2))
+  const manifest = strToU8(JSON.stringify({version: 1, optimize: project.optimize, selected: project.selected, units}, null, 2))
   if (manifest.length > maxManifest || size + manifest.length > maxBytes) throw Error(tooLarge)
   files['manifest.json'] = manifest
   const bytes = zipSync(files)
@@ -132,8 +134,10 @@ export async function loadProject(file: Blob): Promise<Project> {
       unit[key] = url
     }
   }
-  return {units: project.units, selected: project.selected}
+  return {units: project.units, selected: project.selected,
+    ...(project.optimize !== undefined && {optimize:project.optimize})}
 }
+
 
 
 

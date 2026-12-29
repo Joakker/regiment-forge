@@ -23,6 +23,7 @@ const initialUnit: Unit = {
 
 export default function App() {
   const [units, setUnits] = useState([initialUnit])
+  const [optimize, setOptimize] = useState(false)
   const [selected, select] = useState(initialUnit.id)
   const [revision, setRevision] = useState(0)
   const nextId = useRef(2)
@@ -32,6 +33,7 @@ export default function App() {
     nextId.current = Math.max(...project.units.map(item => item.id)) + 1
     setUnits(project.units)
     select(project.selected)
+    setOptimize(project.optimize ?? false)
     setRevision(++currentRevision.current)
   }
 
@@ -53,15 +55,16 @@ export default function App() {
 
   const currentRevision = useRef(0)
   return <div className="app">
-    <Header project={{ units, selected }} restore={restore} />
+    <Header project={{ units, selected, optimize }} restore={restore} />
     <div className="editor" key={revision}>
       <Sidebar units={units} unit={unit} select={select} add={add} remove={remove}
         update={values => revision === currentRevision.current && setUnits(previous => previous.map(item =>
           item.id === unit.id ? {...item, ...values} : item
         ))}
       />
-      <Workspace units={units} selected={selected}/>
+      <Workspace optimize={optimize} setOptimize={setOptimize} units={units} selected={selected}/>
     </div>
   </div>
 }
+
 

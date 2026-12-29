@@ -1,14 +1,16 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useMemo, useLayoutEffect, useRef, useState } from 'react'
 import type { Unit } from '../types/Unit'
 import PrintSheet from './PrintSheet'
 import { projectPages } from '../capacity'
 import Toolbar from './Toolbar'
 import StatusBar from './StatusBar'
 
-export default function Workspace({ units, selected }: { units: Unit[], selected: number }) {
+export default function Workspace({ units, selected, optimize, setOptimize }: {
+  units: Unit[], selected: number, optimize: boolean, setOptimize: (value:boolean) => void
+}) {
   const [zoom, setZoom] = useState(100)
   const preview = useRef<HTMLDivElement>(null)
-  const pages = projectPages(units)
+  const pages = useMemo(() => projectPages(units, optimize), [units, optimize])
   const firstPage = pages.findIndex(page => page.some(token => token.unit.id === selected))
   useLayoutEffect(() => {
     const panel = preview.current
@@ -19,7 +21,7 @@ export default function Workspace({ units, selected }: { units: Unit[], selected
   }, [selected, firstPage])
 
   return <main>
-    <Toolbar zoom={zoom} change={setZoom}/>
+    <Toolbar optimize={optimize} setOptimize={setOptimize} zoom={zoom} change={setZoom}/>
     <div className="workspace" ref={preview}>
       <div className="pages" style={{width: 'calc(var(--fit) * ' + zoom / 100 + ')'}}>
         {pages.map((tokens, i) => <PrintSheet key={i} tokens={tokens}/>)}
@@ -28,3 +30,4 @@ export default function Workspace({ units, selected }: { units: Unit[], selected
     <StatusBar units={units} pages={pages.length}/>
   </main>
 }
+

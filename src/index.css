@@ -50,3 +50,11 @@ header nav button:not(:last-child):hover{background:#ffffff10}
  header nav button{padding:0;width:34px}
  header nav{gap:2px}
 }
+.toolbar .optimize{width:auto;padding:0 10px;border:1px solid var(--line);gap:6px;font-size:13px}
+.toolbar .optimize[aria-pressed=true]{color:var(--accent);border-color:#79649e;background:#342d47}
+@media(max-width:840px) and (min-width:721px),(max-width:530px){
+ .optimize span,.toolbar>.paper{display:none}
+ .toolbar .optimize{padding:0 7px}
+ .toolbar>svg{display:none}
+}
+@media(max-width:360px){.toolbar{padding:0 4px;font-size:12px}.zoom button:last-child{width:30px;margin-left:0}}

@@ -1,9 +1,16 @@
-import { FileText, Minus, Plus, Maximize } from 'lucide-react'
+import { LayoutGrid, FileText, Minus, Plus, Maximize } from 'lucide-react'
 
-export default function Toolbar({ zoom, change }: { zoom: number, change: (value: number) => void }) {
+export default function Toolbar({ zoom, change, optimize, setOptimize }: {
+  zoom: number, change: (value: number) => void,
+  optimize: boolean, setOptimize: (value:boolean) => void
+}) {
   return <div className="toolbar">
     <FileText size={17}/> Sheet preview
     <span className="paper">A4</span>
+    <button className="optimize" aria-pressed={optimize} aria-label="Optimize layout"
+      title="Rearrange and rotate pieces to save paper" onClick={() => setOptimize(!optimize)}>
+      <LayoutGrid/><span>Optimize layout</span>
+    </button>
     <div className="zoom">
       <button aria-label="Zoom out" disabled={zoom <= 50} onClick={() => change(zoom - 25)}><Minus/></button>
       <output>{zoom}%</output>
@@ -12,3 +19,4 @@ export default function Toolbar({ zoom, change }: { zoom: number, change: (value
     </div>
   </div>
 }
+

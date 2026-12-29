@@ -104,3 +104,33 @@ test('custom decimal bases fit A4 and survive project reload', async () => {
     await assert.rejects(saveProject({units:[{...folded,baseSize}],selected:2}), /Invalid unit/)
   }
 })
+
+test('optimized layout rotates mixed sizes, saves paper and preserves every piece', async () => {
+  const {projectPages, sheetLayout} = await import('./src/capacity.ts')
+  const units = [[25,50],[40,20],[30,60]].map((baseSize,id) =>
+    ({...unit, id:id+1, baseSize, quantity:12, command:{champion:true}}))
+  const project = {units,selected:1,optimize:true}
+  assert.deepEqual(await loadProject(await saveProject(project)), project)
+  assert.equal(projectPages(units).length,2)
+  const packed = projectPages(units,true)
+  assert.equal(packed.length,1)
+  assert.ok(packed.flat().some(piece => piece.rotated))
+  const mixed = [...units,{...unit,id:4,baseSize:[22.5,38.2],papercraft:true,quantity:80}]
+  for (const group of [units,mixed]) {
+    const pages = projectPages(group,true)
+    const identities = sheets => sheets.flat().map(t => t.unit.id + ':' + t.role?.key).sort()
+    assert.deepEqual(identities(pages),identities(projectPages(group)))
+    for (const page of pages) {
+      const used = []
+      for (const token of page) {
+        const {width,depth} = sheetLayout(token.unit)
+        const x = Math.round(token.x*10), y = Math.round(token.y*10)
+        const right = x + Math.round((token.rotated ? depth : width)*10)
+        const bottom = y + Math.round((token.rotated ? width : depth)*10)
+        assert.ok(x>=100 && y>=100 && right<=2000 && bottom<=2870)
+        for (const r of used) assert.ok(x>=r.right || y>=r.bottom || right<=r.x || bottom<=r.y)
+        used.push({x,y,right,bottom})
+      }
+    }
+  }
+})
