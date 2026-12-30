@@ -1,4 +1,18 @@
-# React + TypeScript + Vite
+# Regiment Forge
+
+Design and print tabletop tokens and foldable paper miniatures.
+
+## License
+
+The [MIT License](LICENSE) covers the Regiment Forge source code and documentation.
+
+### Images and artwork
+
+The MIT license for the code excludes image assets, including the project logo, knight illustration, and social preview. Their respective rights holders retain their rights. Third-party icons and artwork remain subject to their own license terms.
+
+Images you import retain their original ownership and license terms. Saving a project ZIP or printing a sheet does not grant anyone additional rights to the artwork. Before sharing a project or printed sheet, check that you have permission to distribute the included images.
+
+## Development
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
